@@ -1,0 +1,16 @@
+{
+  "vertexes": 14588,
+  "meshes": 1,
+  "nodes": 2,
+  "faces": 15452,
+  "materials": 1,
+  "animations": [],
+  "size": [
+    2.636748225984015,
+    1.8019692,
+    2.6770278941714176
+  ],
+  "createTime": "2023/1/31 14:00:41",
+  "gltfFile": "index.gltf",
+  "version": "1.0.0"
+}

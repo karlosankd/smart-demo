@@ -1,0 +1,460 @@
+{
+  "cameraClampLength": 5000,
+  "outer": {
+    "environment": {
+      "background": {
+        "backgroundType": "map",
+        "$map": "backgroundTexture/background_2.jpg"
+      },
+      "fog": {
+        "useFog": false,
+        "color": "#1a1a1a",
+        "near": 50,
+        "far": 100
+      },
+      "environment$map": "hdr/indoor.hdr"
+    },
+    "light": {
+      "ambientLight": {
+        "lightType": "AmbientLight",
+        "color": "#ffffff",
+        "intensity": 0.1
+      },
+      "hemisphereLight": {
+        "lightType": "HemisphereLight",
+        "skyColor": "#ffffff",
+        "groundColor": "#222222",
+        "intensity": 0.1,
+        "position": [0, 1, 0]
+      },
+      "mainLight": {
+        "lightType": "DirectionalLight",
+        "color": "#ffffff",
+        "intensity": 1.0,
+        "position": [48.66, 71.35, 76.91],
+        "target": [-0.92, 14.11, -8.97],
+        "castShadow": false
+      },
+      "secondaryLight": {
+        "lightType": "DirectionalLight",
+        "color": "#ffffff",
+        "intensity": 0,
+        "visible": false,
+        "position": [-0.92, 90.72, -94.06],
+        "target": [-0.91, 14.1, -8.97],
+        "castShadow": false
+      },
+      "tertiaryLight": {
+        "lightType": "DirectionalLight",
+        "color": "#ffffff",
+        "intensity": 0,
+        "visible": false,
+        "position": [-0.91, 14.1, 105.53],
+        "target": [-0.92, 14.1, -8.97],
+        "castShadow": false
+      }
+    },
+    "postEffect": {
+      "fxxa": {
+        "enable": true
+      },
+      "colorCorrection": {
+        "enable": true,
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.1,
+        "exposure": 0.0,
+        "gamma": 1.5
+      },
+      "blur": {
+        "enable": true,
+        "blurRange": 0.15,
+        "blurRadius": 6
+      }
+    }
+  },
+  "inner": {
+    "environment": {
+      "background": {
+        "backgroundType": "color",
+        "color": "#22364d"
+      },
+      "fog": {
+        "useFog": false,
+        "color": "#182E56",
+        "near": 2000,
+        "far": 5000
+      },
+      "environment$map": "hdr/indoor.hdr"
+    },
+    "light": {
+      "ambientLight": {
+        "intensity": 1.5,
+        "visible": true,
+        "lightType": "AmbientLight",
+        "color": "#ffffff"
+      },
+      "hemisphereLight": {
+        "intensity": 1,
+        "visible": true,
+        "lightType": "HemisphereLight",
+        "skyColor": "#eaf4ff",
+        "groundColor": "#080820",
+        "castShadow": false,
+        "position": [0, 20, 0]
+      },
+      "mainLight": {
+        "intensity": 1,
+        "visible": true,
+        "lightType": "DirectionalLight",
+        "color": "#ffffff",
+        "castShadow": false,
+        "position": [10, 10, 10],
+        "target": [0, 0, 0]
+      },
+      "secondaryLight": {
+        "intensity": 1,
+        "visible": false,
+        "lightType": "DirectionalLight",
+        "color": "#ffffff",
+        "castShadow": false,
+        "position": [10, 10, -10],
+        "target": [0, 0, 0]
+      },
+      "tertiaryLight": {
+        "intensity": 1,
+        "visible": false,
+        "lightType": "DirectionalLight",
+        "color": "#ffffff",
+        "castShadow": false,
+        "position": [10, -10, 10],
+        "target": [0, 0, 0]
+      }
+    },
+    "postEffect": {
+      "fxxa": {
+        "enable": true
+      },
+      "colorCorrection": {
+        "enable": false,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0
+      },
+      "blur": {
+        "enable": false,
+        "blurRange": 0.4,
+        "blurRadius": 20,
+        "saturation": 0
+      }
+    }
+  },
+  "groundEffect": {
+    "item": [
+      {
+        "map": "texture/a.png",
+        "offsetHeight": -0.1,
+        "tiling": 1200,
+        "minAlpha": 0.1,
+        "alphaMultiple": 0.5,
+        "speed": 0.5,
+        "width": 0.1,
+        "color": "#788ccb"
+      },
+      {
+        "map": "texture/f.png",
+        "offsetHeight": -0.2,
+        "tiling": 480,
+        "minAlpha": 0.4,
+        "alphaMultiple": 1.0,
+        "speed": 0.5,
+        "width": 0.05,
+        "color": "#5f6f8f",
+        "scale": 1
+      },
+      {
+        "map": "texture/e.png",
+        "offsetHeight": -0.3,
+        "tiling": 240,
+        "minAlpha": 0.5,
+        "alphaMultiple": 1.0,
+        "speed": 0.5,
+        "width": 0.05,
+        "color": "#beecff",
+        "scale": 1
+      }
+    ],
+    "enable": true,
+    "groundReflect": false
+  },
+  "modelStyle": [
+    {
+      "effectType": "Facade",
+      "modelStyle": {
+        "transparent": true,
+        "color": "#bfd3ff",
+        "emissive": "#bfd3ff",
+        "emissiveIntensity": 0.1,
+        "opacity": 0.8,
+        "roughness": 0.0,
+        "metalness": 0.4,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 1,
+        "polygonOffsetUnits": 1
+      },
+      "useWireframe": true,
+      "useModelStyle": true,
+      "wireframeStyle": {
+        "color": "#ffffff",
+        "transparent": false,
+        "opacity": 1.2
+      }
+    },
+    {
+      "effectType": "FacadeMain",
+      "modelStyle": {
+        "transparent": true,
+        "color": "#84abff",
+        "emissive": "#81a2ff",
+        "emissiveIntensity": 0.2,
+        "opacity": 0.8,
+        "roughness": 0.0,
+        "metalness": 0.4,
+        "polygonOffset": true,
+        "polygonOffsetFactor": 1,
+        "polygonOffsetUnits": 1
+      },
+      "useWireframe": true,
+      "useModelStyle": true,
+      "wireframeStyle": {
+        "color": "#b1d8ff",
+        "transparent": true,
+        "opacity": 0.8
+      }
+    },
+    {
+      "effectType": "FloorRoof",
+      "modelStyle": {
+        "transparent": true,
+        "color": "#161d49",
+        "opacity": 0.6
+      },
+      "useWireframe": false,
+      "useModelStyle": true,
+      "wireframeStyle": {
+        "color": "#70A5FF",
+        "transparent": true,
+        "opacity": 0.31
+      },
+      "func": "if (mat.emissiveMap){mat.emissive.setRGB(0, 1, 0)\nmat.emissiveIntensity = 2\nmat.emissive.set(\"#00d9ff\") }\nmat.color.setRGB(0.1, 0.1, 0.1)\nmat.roughness = 0.8\nmat.metalness = 0.4"
+    },
+    {
+      "effectType": "Ground",
+      "modelStyle": {
+        "color": "#ffff00",
+        "roughness": 0.85,
+        "metalness": 0.1,
+        "transparent": false
+      },
+      "useWireframe": false,
+      "useModelStyle": true,
+      "wireframeStyle": {
+        "color": "#2976a8",
+        "transparent": true,
+        "opacity": 0.47
+      }
+    },
+    {
+      "effectType": "Tree",
+      "modelStyle": {
+        "transparent": true,
+        "color": "#ffffff",
+        "opacity": 0.188,
+        "roughness": 0.2,
+        "metalness": 0.6
+      },
+      "useWireframe": false,
+      "useModelStyle": true,
+      "wireframeStyle": {
+        "color": "#00fff0",
+        "transparent": true,
+        "opacity": 0.08
+      }
+    },
+    {
+      "effectType": "Thing",
+      "modelStyle": {
+        "transparent": true,
+        "color": "#0000ff",
+        "opacity": 0.5,
+        "roughness": 0.66,
+        "metalness": 0.76
+      },
+      "useWireframe": false,
+      "useModelStyle": false,
+      "wireframeStyle": {
+        "color": "#57AEFF",
+        "transparent": true,
+        "opacity": 0.1
+      }
+    },
+    {
+      "effectType": "FloorFloor",
+      "modelStyle": {
+        "transparent": false,
+        "color": "#1e1e26",
+        "opacity": 0.6,
+        "depthWrite": true,
+        "roughness": 0.6,
+        "metalness": 0.6
+      },
+      "useWireframe": true,
+      "useModelStyle": true,
+      "wireframeStyle": {
+        "color": "#545469",
+        "transparent": true,
+        "opacity": 0.5
+      }
+    },
+    {
+      "effectType": "FloorCeiling",
+      "modelStyle": {
+        "transparent": true,
+        "color": "#649dff",
+        "opacity": 0.6,
+        "depthWrite": false,
+        "roughness": 0.6,
+        "metalness": 0.4
+      },
+      "useWireframe": false,
+      "useModelStyle": true,
+      "wireframeStyle": {
+        "color": "#66BDFF",
+        "transparent": true,
+        "opacity": 0.05
+      }
+    },
+    {
+      "effectType": "FloorManualWall",
+      "modelStyle": {
+        "transparent": true,
+        "color": "#649dff",
+        "opacity": 0.6,
+        "depthWrite": false,
+        "roughness": 0.6,
+        "metalness": 0.4
+      },
+      "useWireframe": false,
+      "useModelStyle": true,
+      "wireframeStyle": {
+        "color": "#66BDFF",
+        "transparent": true,
+        "opacity": 0.05
+      }
+    }
+  ],
+  "particles": {
+    "enable": true,
+    "item": [
+      {
+        "innerActive": false,
+        "map": "texture/flower_1.png",
+        "spiritCount": 1000,
+        "areaRadius": 300,
+        "height": [0, 30],
+        "speed": [-1, 1],
+        "size": [1, 3],
+        "alpha": [0.8, 1.0],
+        "noise": [10, 20],
+        "lerpColor": ["#ffffff", "#fff9eb"]
+      },
+      {
+        "innerActive": false,
+        "map": "texture/yuDi.png",
+        "spiritCount": 150,
+        "areaRadius": 300,
+        "height": [-5, 200],
+        "speed": [200, 300],
+        "size": [2, 5],
+        "alpha": [0.0, 1.0],
+        "noise": [10, 20],
+        "lerpColor": ["#ffffff", "#cdfffe"]
+      },
+      {
+        "innerActive": false,
+        "map": "texture/shuYe.png",
+        "spiritCount": 300,
+        "areaRadius": 300,
+        "height": [0, 15],
+        "speed": [5, 8],
+        "size": [1, 5],
+        "alpha": [0.8, 1.0],
+        "noise": [10, 20],
+        "lerpColor": ["#ffffff", "#cdfffe"]
+      },
+      {
+        "innerActive": false,
+        "map": "texture/snow_01.png",
+        "spiritCount": 50000,
+        "areaRadius": 300,
+        "height": [-5, 200],
+        "speed": [5, 8],
+        "size": [1, 3],
+        "alpha": [0.0, 1.0],
+        "noise": [5, 10],
+        "lerpColor": ["#ffffff", "#eafffe"]
+      },
+
+      {
+        "innerActive": false,
+        "map": "texture/flower_2.png",
+        "spiritCount": 1000,
+        "areaRadius": 300,
+        "height": [0, 15],
+        "speed": [-1, 1],
+        "size": [1, 3],
+        "alpha": [0.8, 1.0],
+        "noise": [10, 20],
+        "lerpColor": ["#ffffff", "#fff9eb"]
+      },
+      {
+        "innerActive": false,
+        "map": "texture/flower_3.png",
+        "spiritCount": 1000,
+        "areaRadius": 300,
+        "height": [0, 20],
+        "speed": [-1, 1],
+        "size": [1, 3],
+        "alpha": [0.8, 1.0],
+        "noise": [10, 20],
+        "lerpColor": ["#ffffff", "#fff9eb"]
+      },
+
+      {
+        "innerActive": false,
+        "map": "texture/snow_02.png",
+        "spiritCount": 50000,
+        "areaRadius": 300,
+        "height": [-5, 200],
+        "speed": [5, 8],
+        "size": [1, 3],
+        "alpha": [0.0, 1.0],
+        "noise": [5, 10],
+        "lerpColor": ["#ffffff", "#eafffe"]
+      }
+    ]
+  },
+  "pointHill": {
+    "map": "texture/Noise_1.png",
+    "pointInterval": 1000,
+    "pixelInterval": 1,
+    "heightRatio": 12,
+    "offsetHeight": -6000,
+    "pointSize": 2,
+    "pointColor": "#425265"
+  },
+  "groundRay": {
+    "item": [],
+    "enable": true
+  }
+}

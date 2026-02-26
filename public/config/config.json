@@ -1,0 +1,9 @@
+{
+  "geometryTemplateUrl": "/eco-resource-public/geometry/",
+  "textureTemplateUrl": "/eco-resource-public/texture/",
+  "modelTemplateUrl": "./model/",
+  "jsonTemplateUrl": "/eco-resource-public/mapJson/",
+  "skyboxTemplateUrl": "/eco-resource-public/skybox/",
+  "themeTemplateUrl": "/eco-resource-public/theme/",
+  "bundleTemplateUrl": "/eco-resource-public/bundle/"
+}
