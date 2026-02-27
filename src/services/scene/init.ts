@@ -4,12 +4,15 @@ import { SRGBColorSpace, NoToneMapping } from "three";
 import axios from "axios";
 import { bindSceneController } from "./index";
 
+// 请求场景数据时使用的查询结构。
 interface SceneQuery {
   id: string;
   version: string;
   type: string;
 }
 
+// 对外暴露的场景初始化参数。
+// 绝大部分参数都有默认值，调用方只需按需覆盖。
 export interface InitSceneOptions {
   appId?: string;
   configUrl?: string;
@@ -26,6 +29,7 @@ const DEFAULT_SCENE_QUERY: SceneQuery = {
   type: "scene",
 };
 
+// 统一生成 EasyThreeApp 的默认配置，便于后续在一个地方维护渲染参数。
 const createDefaultAppOptions = (
   templateUrl: ITemplateUrl,
   options: InitSceneOptions,
@@ -52,6 +56,8 @@ const createDefaultAppOptions = (
   };
 };
 
+// 从后端拉取场景 JSON 并反序列化为 easy-three 可识别的 SceneData。
+// 这里额外关闭了地球显示，与当前项目的园区场景一致。
 const loadSceneData = async (sceneQuery: SceneQuery): Promise<SceneData> => {
   const response = await axios.get("/eco/eco-resource/editor/sceneDetail", {
     params: sceneQuery,
@@ -62,6 +68,12 @@ const loadSceneData = async (sceneQuery: SceneQuery): Promise<SceneData> => {
   return sceneData;
 };
 
+// 场景初始化总入口：
+// 1) 读取模板配置
+// 2) 创建 EasyThreeApp
+// 3) 绑定 SceneController
+// 4) 拉取并加载场景数据
+// 5) 在 onLoadComplete 后将 app 返回给调用方
 export const initEasyThreeScene = (
   options: InitSceneOptions = {},
 ): Promise<EasyThreeApp> => {

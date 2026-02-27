@@ -23,6 +23,15 @@
         {{ item.label }}
       </button>
     </div>
+    <div class="elevator-panel">
+      <button
+        class="elevator-btn"
+        :class="{ active: elevatorActive }"
+        @click="toggleElevator"
+      >
+        电梯
+      </button>
+    </div>
     <div class="debug-panel">
       <button class="debug-btn" @click="test">路灯调试</button>
     </div>
@@ -44,6 +53,7 @@ let app: EasyThreeApp | null = null;
 let unmounted = false;
 const currentSeason = ref<SeasonType | null>(null);
 const currentDayNight = ref<DayNightMode>("day");
+const elevatorActive = ref(false);
 
 const seasonButtons: Array<{ label: string; value: SeasonType }> = [
   { label: "春", value: "spring" },
@@ -81,6 +91,8 @@ const onSceneLoadComplete = (createdApp: EasyThreeApp) => {
   console.log(`[TreeSway] 已启用摆动节点数量: ${treeSwayTargetCount}`);
   // 启用调试：点击模型后在控制台打印模型信息（含 $model）
   sceneController.enableModelClickDebugLog();
+  sceneController.setElevatorEffectActive(false);
+  elevatorActive.value = sceneController.isElevatorEffectActive();
   applyDayNight("day");
   applySeason("spring");
 };
@@ -111,6 +123,13 @@ onBeforeUnmount(() => {
   }
   clearSceneController();
 });
+
+const toggleElevator = () => {
+  if (!app) {
+    return;
+  }
+  elevatorActive.value = useSceneController().toggleElevatorEffect();
+};
 
 const test = () => {
   if (!app) {
@@ -173,9 +192,16 @@ const test = () => {
   z-index: 10;
 }
 
-.debug-panel {
+.elevator-panel {
   position: absolute;
   top: 112px;
+  right: 16px;
+  z-index: 10;
+}
+
+.debug-panel {
+  position: absolute;
+  top: 160px;
   right: 16px;
   z-index: 10;
 }
@@ -196,6 +222,19 @@ const test = () => {
   color: #fff;
   border-radius: 6px;
   cursor: pointer;
+}
+
+.elevator-btn {
+  border: none;
+  padding: 8px 12px;
+  background: rgba(17, 25, 40, 0.75);
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.elevator-btn.active {
+  background: #2b7bda;
 }
 
 .season-btn.active {

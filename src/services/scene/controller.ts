@@ -1,18 +1,19 @@
 import {
-  BackgroundType,
-  LightType,
+  EntityStyleComponent,
   ModelObject,
   RainCombine,
-  type ThemeEnvironmentData,
+  View3dMode,
   type EasyThreeApp,
   type Entity3D,
   type Mouse3DEvent,
+  type View3dObject,
 } from "easy-three";
 import {
   AmbientLight,
   AdditiveBlending,
   Box3,
   BufferGeometry,
+  CanvasTexture,
   Color,
   Group,
   GridHelper,
@@ -20,6 +21,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  NormalBlending,
   PointLight,
   Points,
   PointsMaterial,
@@ -31,192 +33,46 @@ import {
   type Object3D,
 } from "three";
 
-export type SeasonType = "spring" | "summer" | "autumn" | "winter";
-export type DayNightMode = "day" | "night";
-type DirectionalLightConfig = NonNullable<
-  ThemeEnvironmentData["light"]["mainLight"]
->;
-const createDirectionalLightConfig = (
-  config: DirectionalLightConfig & { castShadow?: boolean },
-): DirectionalLightConfig => config as DirectionalLightConfig;
-const SEASON_LIST: SeasonType[] = ["spring", "summer", "autumn", "winter"];
-const SEASON_NODE_ALIASES: Record<SeasonType, string[]> = {
-  spring: ["chun", "spring", "春"],
-  summer: ["xia", "summer", "夏"],
-  autumn: ["qiu", "autumn", "fall", "秋"],
-  winter: ["dong", "winter", "snow", "冬"],
-};
-const DAY_NIGHT_ENVIRONMENT: Record<DayNightMode, ThemeEnvironmentData> = {
-  day: {
-    environment: {
-      background: {
-        backgroundType: BackgroundType.map,
-        $map: "/theme/theme_01/1/backgroundTexture/background_2.jpg",
-      },
-      fog: {
-        useFog: false,
-        color: "#1a1a1a",
-        near: 50,
-        far: 100,
-      },
-      "environment$map": "/theme/theme_01/1/hdr/day.hdr",
-    },
-    light: {
-      ambientLight: {
-        lightType: LightType.AmbientLight,
-        color: "#ffffff",
-        intensity: 0.0,
-      },
-      hemisphereLight: {
-        lightType: LightType.HemisphereLight,
-        skyColor: "#ffffff",
-        groundColor: "#222222",
-        intensity: 0.0,
-        position: [0, 1, 0],
-      },
-      mainLight: createDirectionalLightConfig({
-        lightType: LightType.DirectionalLight,
-        color: "#ffffff",
-        intensity: 3.0,
-        position: [48.66, 71.35, 76.91],
-        target: [-0.92, 14.11, -8.97],
-        castShadow: true,
-      }),
-      secondaryLight: createDirectionalLightConfig({
-        lightType: LightType.DirectionalLight,
-        color: "#ffffff",
-        intensity: 0,
-        visible: false,
-        position: [-0.92, 90.72, -94.06],
-        target: [-0.91, 14.1, -8.97],
-        castShadow: false,
-      }),
-      tertiaryLight: createDirectionalLightConfig({
-        lightType: LightType.DirectionalLight,
-        color: "#ffffff",
-        intensity: 0,
-        visible: false,
-        position: [-0.91, 14.1, 105.53],
-        target: [-0.92, 14.1, -8.97],
-        castShadow: false,
-      }),
-    },
-    postEffect: {
-      fxxa: {
-        enable: true,
-      },
-      colorCorrection: {
-        enable: true,
-        brightness: 0.0,
-        contrast: 1.0,
-        saturation: 1.1,
-        exposure: 0.0,
-        gamma: 1.5,
-      },
-      blur: {
-        enable: true,
-        blurRange: 0.15,
-        blurRadius: 6,
-      },
-    },
-  },
-  night: {
-    environment: {
-      background: {
-        backgroundType: BackgroundType.map,
-        $map: "/theme/theme_01/1/backgroundTexture/background_2.jpg",
-      },
-      fog: {
-        useFog: false,
-        color: "#1a1a1a",
-        near: 50,
-        far: 100,
-      },
-      "environment$map": "/theme/theme_01/1/hdr/night.hdr",
-    },
-    light: {
-      ambientLight: {
-        lightType: LightType.AmbientLight,
-        color: "#ffffff",
-        intensity: 0.2,
-      },
-      hemisphereLight: {
-        lightType: LightType.HemisphereLight,
-        skyColor: "#ffffff",
-        groundColor: "#222222",
-        intensity: 0.1,
-        position: [0, 1, 0],
-      },
-      mainLight: createDirectionalLightConfig({
-        lightType: LightType.DirectionalLight,
-        color: "#ffffff",
-        intensity: 0.5,
-        position: [-48.66, 71.35, -76.91],
-        target: [-0.92, 14.11, -8.97],
-        castShadow: true,
-      }),
-      secondaryLight: createDirectionalLightConfig({
-        lightType: LightType.DirectionalLight,
-        color: "#ffffff",
-        intensity: 0,
-        visible: false,
-        position: [-0.92, 90.72, -94.06],
-        target: [-0.91, 14.1, -8.97],
-        castShadow: false,
-      }),
-      tertiaryLight: createDirectionalLightConfig({
-        lightType: LightType.DirectionalLight,
-        color: "#ffffff",
-        intensity: 0,
-        visible: false,
-        position: [-0.91, 14.1, 105.53],
-        target: [-0.92, 14.1, -8.97],
-        castShadow: false,
-      }),
-    },
-    postEffect: {
-      fxxa: {
-        enable: true,
-      },
-      colorCorrection: {
-        enable: true,
-        brightness: 0.0,
-        contrast: 1.0,
-        saturation: 1.1,
-        exposure: 0.0,
-        gamma: 1.5,
-      },
-      blur: {
-        enable: true,
-        blurRange: 0.15,
-        blurRadius: 6,
-      },
-    },
-  },
-};
-const SEASON_PARTICLE_INDEXES: Record<SeasonType, number[]> = {
-  // 文档示例：飘花
-  spring: [0, 4, 5],
-  // 夏季主效果改为 RainCombine（对齐 eco-easyThreeDemo），主题粒子雨仅作兜底
-  summer: [],
-  // 尝试使用索引2作为落叶；若主题未配置落叶可改为 []
-  autumn: [2],
-  // 文档示例：下雪
-  winter: [3, 6],
-};
-const SUMMER_FALLBACK_PARTICLE_INDEXES = [1];
+import {
+  CAMPUS_GROUND_MODEL_IDS,
+  DAY_NIGHT_ENVIRONMENT,
+  ELEVATOR_MODEL_IDS,
+  LAMP_MODEL_IDS,
+  MAIN_BUILDING_MODEL_IDS,
+  OUTER_BUILDING_MODEL_IDS,
+  SEASON_LIST,
+  SEASON_NODE_ALIASES,
+  SEASON_PARTICLE_INDEXES,
+  SUMMER_FALLBACK_PARTICLE_INDEXES,
+  TREE_MODEL_IDS,
+  type DayNightMode,
+  type SeasonType,
+} from "./controller-constants";
+import {
+  getModelResourceId,
+  getObjectMaterial,
+  getObjectMaterials,
+  matchesModelId,
+} from "./controller-utils";
+import {
+  SUMMER_RIPPLE_MAP_FRAGMENT,
+  SUMMER_RIPPLE_SHADER_HEADER,
+} from "./ripple-shader";
 
+export type { DayNightMode, SeasonType } from "./controller-constants";
+
+// 统一描述“有颜色属性”的材质，便于做色彩插值和恢复。
 type ColorMaterial = Material & { color?: Color };
+// 四季节点映射：每个季节对应一个 Object3D 子节点（可为空）。
 type SeasonNodeMap = Partial<Record<SeasonType, Object3D>>;
+// 记录节点初始 visible，用于 reset 时恢复。
 type SeasonVisibleMap = Partial<Record<SeasonType, boolean>>;
 
-interface SeasonPreset {
-  tint: string;
-  intensity: number;
-  background: string;
-  fog?: string;
-}
-
+// 一个“可做季节切换”的模型组：
+// - model: 原始模型实体
+// - nodes: 识别出的四季子节点
+// - originalVisible: 初始可见性快照
+// - springTintFallback: 春季是否要走补色兜底
 interface SeasonModelGroup {
   model: ModelObject;
   nodes: SeasonNodeMap;
@@ -224,6 +80,7 @@ interface SeasonModelGroup {
   springTintFallback: boolean;
 }
 
+// 树木摆动 shader 注入后，需要记录原 onBeforeCompile，便于关闭时还原。
 interface TreeSwayMaterialState {
   material: MeshStandardMaterial;
   originalOnBeforeCompile:
@@ -231,6 +88,7 @@ interface TreeSwayMaterialState {
     | undefined;
 }
 
+// 夏季水波 shader 注入状态。
 interface SummerRippleMaterialState {
   material: Material;
   originalOnBeforeCompile:
@@ -238,67 +96,101 @@ interface SummerRippleMaterialState {
     | undefined;
 }
 
+// 夜景灯光状态缓存：
+// 切换日夜时会在 originalMaterial 和 nightMaterial 之间切换。
 interface NightLightState {
   mesh: Mesh;
   modelId: string | null;
   originalMaterial: Material | Material[];
   nightMaterial: MeshBasicMaterial;
   isHalo: boolean;
+  isMainBuildingLight: boolean;
   useGlow: boolean;
   pointLight: PointLight | null;
   hideOnDay: boolean;
 }
 
-const MAIN_BUILDING_MODEL_IDS = new Set([
-  "1826875940533006336",
-  "1826887353586511872",
-  "1826877756385619968",
-]);
-const OUTER_BUILDING_MODEL_IDS = new Set(["1827984588025982976"]);
-const CAMPUS_GROUND_MODEL_IDS = new Set(["1826872429514682368"]);
-const LAMP_MODEL_IDS = new Set([
-  "1827903515573186560",
-  "1830844663748980736",
-  "d1b9f2d091244c6abae8c4644d612aa9",
-]);
-const TREE_MODEL_IDS = new Set(["1827916504879689728"]);
+// 电梯动画运行时状态。
+interface ElevatorMotionState {
+  model: ModelObject;
+  cabin: Object3D;
+  bottomY: number;
+  floorHeight: number;
+  floorCount: number;
+  route: number[];
+  routeIndex: number;
+  fromY: number;
+  toY: number;
+  duration: number;
+  elapsed: number;
+  waitTime: number;
+  moving: boolean;
+  topCard: View3dObject | null;
+  topCardOffset: Vector3;
+  effectColor: Color;
+  wireframeMaterial: LineBasicMaterial;
+}
 
-const SEASON_PRESETS: Record<SeasonType, SeasonPreset> = {
-  spring: {
-    tint: "#7fbf62",
-    intensity: 0.2,
-    background: "#d7f0d1",
-    fog: "#d3eec9",
-  },
-  summer: {
-    tint: "#6fb24f",
-    intensity: 0.1,
-    background: "#b9e5ff",
-    fog: "#b7dcf0",
-  },
-  autumn: {
-    tint: "#c07a2a",
-    intensity: 0.3,
-    background: "#f2d3a1",
-    fog: "#e8c792",
-  },
-  winter: {
-    tint: "#b7c5d8",
-    intensity: 0.22,
-    background: "#e8f1fb",
-    fog: "#dbe6f2",
-  },
+interface ElevatorMaterialSnapshot {
+  material: MeshStandardMaterial;
+  color: Color;
+  emissive: Color;
+  opacity: number;
+  transparent: boolean;
+  wireframe: boolean;
+  roughness: number;
+  metalness: number;
+  emissiveIntensity: number;
+  blending: number;
+  toneMapped: boolean;
+  fog: boolean;
+  depthWrite: boolean;
+  depthTest: boolean;
+}
+
+type InteractiveEntity = Entity3D & {
+  enterExitEventActive?: boolean;
+  clickEventActive?: boolean;
 };
 
+interface ElevatorInteractionSnapshot {
+  entity: InteractiveEntity;
+  enterExitEventActive: boolean | undefined;
+  clickEventActive: boolean | undefined;
+}
+
+interface ElevatorGroundSnapshot {
+  material: MeshStandardMaterial;
+  color: Color;
+}
+
+const ELEVATOR_FLOOR_COUNT = 8;
+const ELEVATOR_FLOOR_ROUTE = [
+  1, 8, 3, 7, 2, 6, 1, 3, 5, 4, 3, 8, 2, 6, 5, 1, 7, 4, 3, 5, 2,
+];
+const ELEVATOR_TOP_CARD_BASE_OFFSET = new Vector3(4.8, 2.2, 0);
+const MAIN_BUILDING_WIREFRAME_MATERIAL = new LineBasicMaterial({
+  transparent: true,
+  opacity: 0.2,
+  color: "#93d9ff",
+});
+
+// SceneController 是场景效果总控，负责：
+// 1) 季节切换（模型节点可见性 + 粒子 + 夏季天气 + 春季补色）
+// 2) 昼夜切换（环境配置 + 灯光材质 + 发光）
+// 3) 样式/调试能力（参考风格、点击日志、树木摆动）
 export class SceneController {
   private readonly app: EasyThreeApp;
-  private readonly originalMaterialColors = new WeakMap<ColorMaterial, Color>();
-  private originalBackground: Color | null | undefined = undefined;
-  private originalFogColor: Color | null | undefined = undefined;
+
+  // ===== 参考风格状态 =====
   private styleRoot: Object3D | null = null;
+
+  // ===== 季节模型状态 =====
   private readonly seasonModelGroups: SeasonModelGroup[] = [];
   private seasonModelGroupsReady = false;
   private hasWarnedThemeParticles = false;
+
+  // ===== 调试与树木摆动状态 =====
   private clickLogger:
     | ((entity: Entity3D, event: Mouse3DEvent) => void)
     | null = null;
@@ -307,10 +199,26 @@ export class SceneController {
   private readonly treeSwayMaterials: TreeSwayMaterialState[] = [];
   private treeSwayUpdate: ((deltaTime: number) => void) | null = null;
   private readonly treeSwayTimeUniform: { value: number } = { value: 0 };
+
+  // ===== eco 复刻与夜景灯光状态 =====
   private ecoReplicaPrepared = false;
   private facilityLightsNightEnabled: boolean | null = null;
+  private currentDayNightMode: DayNightMode = "day";
   private readonly nightLightStates: NightLightState[] = [];
   private haloGradientTexture: Texture | null = null;
+
+  // ===== 电梯效果状态 =====
+  private elevatorEffectActive = false;
+  private elevatorResourcesReady = false;
+  private readonly elevatorModels: ModelObject[] = [];
+  private readonly elevatorMotionStates: ElevatorMotionState[] = [];
+  private elevatorMotionUpdate: ((deltaTime: number) => void) | null = null;
+  private readonly elevatorMaterialSnapshots: ElevatorMaterialSnapshot[] = [];
+  private readonly elevatorInteractionSnapshots: ElevatorInteractionSnapshot[] = [];
+  private readonly elevatorGroundSnapshots: ElevatorGroundSnapshot[] = [];
+  private readonly elevatorWorldPosition = new Vector3();
+
+  // ===== 夏季天气（水雨闪电水波）状态 =====
   private summerRain: RainCombine | null = null;
   private summerRainUpdate: ((deltaTime: number) => void) | null = null;
   private summerLightning: AmbientLight | null = null;
@@ -332,6 +240,12 @@ export class SceneController {
     this.app = app;
   }
 
+  // 季节切换主入口。
+  // 调用后会同时更新：
+  // - 四季模型节点可见性
+  // - 主题粒子（或夏季雨）
+  // - 夏季闪电/水波开关
+  // - 春季树木补色兜底
   switchSeason(season: SeasonType): void {
     this.ensureSeasonModelGroups();
     if (this.seasonModelGroups.length > 0) {
@@ -342,6 +256,8 @@ export class SceneController {
     this.applySpringTreeBlossomFallback(season);
   }
 
+  // 重新扫描并构建季节模型组。
+  // 适用于模型动态变更后重新识别季节节点。
   refreshSeasonModelGroups(): number {
     this.restoreSpringTreeBlossomFallback();
     this.ensureEcoSceneTags();
@@ -352,6 +268,7 @@ export class SceneController {
     return this.seasonModelGroups.length;
   }
 
+  // 清空季节效果，尽量回到加载后的默认状态。
   resetSeason(): void {
     if (this.seasonModelGroupsReady && this.seasonModelGroups.length > 0) {
       this.restoreSeasonModelVisibility();
@@ -361,12 +278,64 @@ export class SceneController {
     this.restoreSpringTreeBlossomFallback();
   }
 
+  // 昼夜切换主入口：
+  // 1) 先确保 eco 视觉规则已初始化
+  // 2) 切换主题环境配置
+  // 3) 切换设施灯光表现
   switchDayNight(mode: DayNightMode): void {
     this.ensureEcoReplicaVisuals();
+    this.currentDayNightMode = mode;
     this.app.themeManager.setEnvironment(DAY_NIGHT_ENVIRONMENT[mode]);
     this.setFacilityLights(mode === "night");
+    this.syncFacilityLightsForElevatorMode();
+    this.syncBlurForElevatorMode();
+    if (this.elevatorEffectActive) {
+      this.applyElevatorVisualEffects();
+    }
   }
 
+  // 设置电梯效果开关：
+  // - 开启时显示电梯并启动电梯运动、主建筑线框高亮和场景灰化
+  // - 关闭时恢复材质和交互，并隐藏电梯
+  setElevatorEffectActive(active: boolean): void {
+    if (this.elevatorEffectActive === active) {
+      return;
+    }
+    this.elevatorEffectActive = active;
+
+    if (active) {
+      this.ensureEcoReplicaVisuals();
+      this.ensureElevatorResources();
+      this.applyElevatorModeStyle();
+      this.applyElevatorVisualEffects();
+      this.setElevatorModelsVisible(true);
+      this.ensureElevatorMotionUpdate();
+    } else {
+      this.removeElevatorMotionUpdate();
+      this.setElevatorModelsVisible(false);
+      this.restoreElevatorVisualEffects();
+      this.restoreElevatorModeStyle();
+      this.applyMainBuildingInteractionWhitelist();
+    }
+    this.syncFacilityLightsForElevatorMode();
+    this.syncBlurForElevatorMode();
+  }
+
+  // 切换电梯效果，返回切换后的状态。
+  toggleElevatorEffect(forceState?: boolean): boolean {
+    const nextState =
+      typeof forceState === "boolean" ? forceState : !this.elevatorEffectActive;
+    this.setElevatorEffectActive(nextState);
+    return this.elevatorEffectActive;
+  }
+
+  // 读取当前电梯效果开关状态。
+  isElevatorEffectActive(): boolean {
+    return this.elevatorEffectActive;
+  }
+
+  // 参考风格渲染（偏展示效果）：
+  // 会重设环境光照/相机，并叠加网格和星点。
   applyReferenceStyle(): void {
     this.clearReferenceStyle();
 
@@ -377,7 +346,7 @@ export class SceneController {
 
     this.applyNightEnvironment(styleScope.maxSide);
     this.applyNightLight(fixedCenter, styleScope.size, focusMaxSide);
-    this.applyShowcaseCamera(fixedCenter, styleScope.size, focusMaxSide);
+    this.applyShowcaseCamera(focusMaxSide);
     this.applyGlowStyle();
 
     const styleRoot = new Group();
@@ -418,6 +387,7 @@ export class SceneController {
     this.styleRoot = styleRoot;
   }
 
+  // 开启模型点击日志，方便排查模型 ID、类型、点击坐标等信息。
   enableModelClickDebugLog(): void {
     if (this.clickLogger) {
       return;
@@ -458,6 +428,7 @@ export class SceneController {
     this.app.unifyInterface.onEntity3DClickSignal.addListener(this.clickLogger);
   }
 
+  // 关闭模型点击日志。
   disableModelClickDebugLog(): void {
     if (!this.clickLogger) {
       return;
@@ -468,6 +439,8 @@ export class SceneController {
     this.clickLogger = null;
   }
 
+  // 开启树木摆动特效。
+  // 返回值是命中的材质数量，可用于确认效果是否生效。
   enableTreeSway(): number {
     if (this.treeSwayUpdate) {
       return this.treeSwayMaterials.length;
@@ -486,6 +459,7 @@ export class SceneController {
     return this.treeSwayMaterials.length;
   }
 
+  // 关闭树木摆动特效，并恢复材质原始 shader 回调。
   disableTreeSway(): void {
     if (this.treeSwayUpdate) {
       this.app.updateManager.removeUpdate(this.treeSwayUpdate);
@@ -502,7 +476,9 @@ export class SceneController {
     this.treeSwayMaterials.length = 0;
   }
 
+  // 控制器销毁入口：释放监听、update 回调和临时渲染对象。
   destroy(): void {
+    this.setElevatorEffectActive(false);
     this.disableModelClickDebugLog();
     this.disableTreeSway();
     this.disposeSummerRainEffect();
@@ -511,6 +487,7 @@ export class SceneController {
   }
 
   private clearReferenceStyle(): void {
+    // 参考风格创建的对象（网格、点云）都在 styleRoot 下，统一遍历释放显存资源。
     if (this.styleRoot) {
       this.styleRoot.traverse((obj) => {
         const disposable = obj as {
@@ -527,9 +504,13 @@ export class SceneController {
       this.styleRoot.removeFromParent();
       this.styleRoot = null;
     }
+    // 参考风格会使用 glow，清理时同步清空。
     this.app.glowManager.clear();
   }
 
+  // 计算场景包围盒，供“参考风格”计算光照和相机参数。
+  // 优先使用 campus root；取不到时回退整场景。
+  // 如果场景为空，使用一个默认包围盒兜底。
   private getStyleBounds(): {
     bounds: Box3;
     center: Vector3;
@@ -555,35 +536,7 @@ export class SceneController {
     return { bounds, center, size, maxSide };
   }
 
-  private getFocusBounds(fallback: {
-    bounds: Box3;
-    center: Vector3;
-    size: Vector3;
-    maxSide: number;
-  }): {
-    bounds: Box3;
-    center: Vector3;
-    size: Vector3;
-    maxSide: number;
-  } {
-    if (!this.seasonModelGroupsReady || this.seasonModelGroups.length === 0) {
-      return fallback;
-    }
-
-    const bounds = new Box3();
-    for (const group of this.seasonModelGroups) {
-      bounds.expandByObject(group.model.root);
-    }
-    if (bounds.isEmpty()) {
-      return fallback;
-    }
-
-    const center = bounds.getCenter(new Vector3());
-    const size = bounds.getSize(new Vector3());
-    const maxSide = Math.max(size.x, size.z, 60);
-    return { bounds, center, size, maxSide };
-  }
-
+  // 应用偏夜景的环境参数，让参考风格更有“赛博/展示”氛围。
   private applyNightEnvironment(maxSide: number): void {
     this.app.environmentManager.setBackgroundColor("#060b16");
     this.app.environmentManager.setFog({
@@ -594,6 +547,7 @@ export class SceneController {
     });
   }
 
+  // 调整三盏主光，使光照范围和场景尺寸联动。
   private applyNightLight(
     center: Vector3,
     size: Vector3,
@@ -628,11 +582,11 @@ export class SceneController {
     lightManager.tertiaryLight.intensity = 0.08;
   }
 
-  private applyShowcaseCamera(
-    center: Vector3,
-    size: Vector3,
-    maxSide: number,
-  ): void {
+  // 参考风格相机参数：
+  // - 固定看向中心点
+  // - 距离由场景大小推算
+  // - 设置轨道控制器缩放范围，避免拉得过近/过远
+  private applyShowcaseCamera(maxSide: number): void {
     const cameraManager = this.app.cameraManager;
     const focusY = 0;
     const distance = Math.min(Math.max(maxSide * 1.35, 230), 320);
@@ -654,6 +608,7 @@ export class SceneController {
     }
   }
 
+  // 配置 glow：优先给季节模型组加 glow；没有季节组则给整个校园根节点加 glow。
   private applyGlowStyle(): void {
     this.app.glowManager.enabled = true;
     this.app.glowManager.radius = 0.28;
@@ -673,6 +628,7 @@ export class SceneController {
     }
   }
 
+  // 生成半透明加色网格（地面氛围层）。
   private createGrid(
     size: number,
     divisions: number,
@@ -696,6 +652,8 @@ export class SceneController {
     return grid;
   }
 
+  // 构建星点粒子层：
+  // 随机分布在场景上方，用于增强参考风格的空间层次。
   private createSparkPoints(
     center: Vector3,
     span: number,
@@ -739,10 +697,11 @@ export class SceneController {
     return points;
   }
 
+  // 根据季节切换主题粒子。
+  // 夏季优先 RainCombine，主题粒子仅作为兜底方案。
   private applySeasonParticles(season: SeasonType): void {
     if (season === "summer") {
       this.ensureSummerRainEffect();
-      // eco 中夏季雨由 RainCombine 驱动，主题粒子雨只作兜底
       this.setThemeParticlesVisible(
         this.summerRain ? [] : SUMMER_FALLBACK_PARTICLE_INDEXES,
       );
@@ -751,15 +710,17 @@ export class SceneController {
     this.setThemeParticlesVisible(SEASON_PARTICLE_INDEXES[season]);
   }
 
+  // 统一隐藏主题粒子。
   private hideAllThemeParticles(): void {
     this.setThemeParticlesVisible([]);
   }
 
+  // 确保夏季相关效果已创建（雨 + 闪电 + 水波）。
+  // 这里使用懒加载，避免在非夏季提前创建不必要对象。
   private ensureSummerRainEffect(): void {
     if (!this.summerRain) {
       const rain = new RainCombine(this.app);
       rain.fromData({
-        // 对齐 eco-easyThreeDemo 的雨纹理与参数
         map: "/assets/dynamicTexture/rain.png",
         count: 5000,
         areaRadius: 250,
@@ -798,6 +759,8 @@ export class SceneController {
     this.ensureSummerRippleEffect();
   }
 
+  // 根据当前季节同步夏季效果启停状态。
+  // season 为 null 时表示“强制关闭”。
   private applySummerRainState(season: SeasonType | null): void {
     const isSummer = season === "summer";
     if (isSummer) {
@@ -821,6 +784,7 @@ export class SceneController {
     this.summerRippleEnableUniform.value = isSummer ? 1 : 0;
   }
 
+  // 闪电逻辑：以“间隔数组”驱动脉冲式亮起，然后逐帧衰减。
   private readonly updateSummerLightning = (deltaTime: number): void => {
     if (!this.summerLightning || !this.summerLightning.visible) {
       if (this.summerLightning) {
@@ -848,6 +812,7 @@ export class SceneController {
     }
   };
 
+  // 回收夏季效果：移除 update 回调、移除对象并恢复 shader 注入。
   private disposeSummerRainEffect(): void {
     if (this.summerRainUpdate) {
       this.app.updateManager.removeUpdate(this.summerRainUpdate);
@@ -881,6 +846,8 @@ export class SceneController {
     this.summerRippleMaterialStates.length = 0;
   }
 
+  // 给目标材质注入“水波 fragment shader”。
+  // 注入对象优先来自标签查询，查不到再按模型 ID 兜底。
   private ensureSummerRippleEffect(): void {
     if (this.summerRippleMaterialStates.length > 0) {
       return;
@@ -888,9 +855,6 @@ export class SceneController {
 
     const targetMaterials = new Set<Material>();
 
-    // 按 eco-easyThreeDemo 同源逻辑：
-    // 1) queryById("园区地面")
-    // 2) queryByTag("主建筑")
     const queryManager = this.app.queryManager as unknown as {
       queryById?: (id: string) => unknown;
       queryByTag?: (tag: string) => unknown[];
@@ -903,11 +867,10 @@ export class SceneController {
       this.collectSummerRippleMaterialsFromTarget(target, targetMaterials);
     }
 
-    // 兜底：如果场景里尚未挂好“园区地面/主建筑”标签，回退到当前规则筛选
     if (targetMaterials.size === 0) {
       const allModels = this.getAllModelObjects();
       for (const model of allModels) {
-        const modelId = this.getModelResourceId(model);
+        const modelId = getModelResourceId(model);
         if (
           !modelId ||
           (!this.isCampusGroundModelId(modelId) &&
@@ -929,11 +892,13 @@ export class SceneController {
       const dropRadiusUniform = this.summerRippleDropRadiusUniform;
 
       material.onBeforeCompile = (shader, renderer) => {
+        // 先执行材质自身已有的编译逻辑，避免覆盖其他效果。
         originalOnBeforeCompile?.(shader, renderer);
         const mutableShader = shader as {
           uniforms: Record<string, unknown>;
           fragmentShader: string;
         };
+        // 向 shader 注入运行时开关与时间参数，便于 updateManager 驱动动画。
         mutableShader.uniforms.enable = enableUniform;
         mutableShader.uniforms.time = timeUniform;
         mutableShader.uniforms.uTime = timeUniform;
@@ -941,83 +906,17 @@ export class SceneController {
         mutableShader.uniforms.dropRadius = dropRadiusUniform;
 
         if (!mutableShader.fragmentShader.includes("uniform float enable;")) {
+          // 仅在未注入过时插入头部，防止重复拼接导致 shader 无效。
           mutableShader.fragmentShader = mutableShader.fragmentShader.replace(
             "void main() {",
-            `
-        #define MAX_RADIUS 1
-        #define HASHSCALE3 vec3(0.0, 0.0, 0.0)
-        uniform float enable;
-        uniform float time;
-        uniform float uTime;
-        uniform vec2 dropPosition;
-        uniform float dropRadius;
-
-        vec2 hash22(vec2 p) {
-            vec3 p3 = vec3(p.xyx);
-            p3 += dot(p3, p3.yzx+0.19);
-            return fract((p3.xx+p3.yz)*p3.zy);
-        }
-
-        float hash12(vec2 p) {
-            vec3 p3  = fract(vec3(p.xyy) * 0.564133546);
-            p3 += dot(p3, p3.yzx + 0.19);
-            return fract((p3.x + p3.y) * p3.z);
-        }
-
-        vec2 getRipples(vec2 uv) {
-            vec2 p0 = floor(uv);
-            float localTime = uTime * 10.0;
-            vec2 circles = vec2(0.0);
-            for (int j = -2; j <= 2; ++j) {
-                for (int i = -2; i <= 2; ++i) {
-                    vec2 pi = p0 + vec2(i, j);
-                    vec2 hsh = pi;
-                    vec2 p = pi + hash22(hsh);
-                    float t = fract(0.3 * localTime + hash12(hsh));
-                    vec2 v = p - uv;
-                    float d = length(v) - (float(MAX_RADIUS) + 1.0) * t;
-                    float h = 1e-3;
-                    float d1 = d - h;
-                    float d2 = d + h;
-                    float p1 = sin(31.0 * d1) * smoothstep(-0.6, -0.3, d1) * smoothstep(0.0, -0.3, d1);
-                    float p2 = sin(31.0 * d2) * smoothstep(-0.6, -0.3, d2) * smoothstep(0.0, -0.3, d2);
-                    circles += 0.5 * normalize(v) * ((p2 - p1) / (2.0 * h) * (1.0 - t) * (1.0 - t));
-                }
-            }
-            circles /= 2000.0;
-            return circles;
-        }
-
-        void main() {
-            `,
+            SUMMER_RIPPLE_SHADER_HEADER,
           );
         }
 
+        // 用水波版纹理采样逻辑替换 three 内置 map_fragment。
         mutableShader.fragmentShader = mutableShader.fragmentShader.replace(
           "#include <map_fragment>",
-          `
-#ifdef USE_MAP
-vec4 sampledDiffuseColor;
-if(enable > 0.5) {
-    sampledDiffuseColor = texture2D(map, getRipples(vMapUv * 50.0)) * 0.6 + texture2D(map, vMapUv) * 0.4;
-} else {
-    sampledDiffuseColor = texture2D(map, vMapUv);
-}
-
-  #ifdef DECODE_VIDEO_TEXTURE
-    sampledDiffuseColor = vec4(
-      mix(
-        pow(sampledDiffuseColor.rgb * 0.9478672986 + vec3(0.0521327014), vec3(2.4)),
-        sampledDiffuseColor.rgb * 0.0773993808,
-        vec3(lessThanEqual(sampledDiffuseColor.rgb, vec3(0.04045)))
-      ),
-      sampledDiffuseColor.w
-    );
-  #endif
-
-  diffuseColor *= sampledDiffuseColor;
-#endif
-          `,
+          SUMMER_RIPPLE_MAP_FRAGMENT,
         );
       };
       material.needsUpdate = true;
@@ -1028,6 +927,7 @@ if(enable > 0.5) {
     }
 
     if (!this.summerRippleUpdate) {
+      // 累加 shader 时间参数，让涟漪持续运动。
       this.summerRippleUpdate = (deltaTime: number) => {
         this.summerRippleTimeUniform.value += deltaTime;
       };
@@ -1035,6 +935,9 @@ if(enable > 0.5) {
     }
   }
 
+  // 从任意目标收集可注入 shader 的材质：
+  // - 直接从 target.materials 取
+  // - 或遍历 target.root 下的 Mesh 材质
   private collectSummerRippleMaterialsFromTarget(
     target: unknown,
     materialSet: Set<Material>,
@@ -1062,7 +965,7 @@ if(enable > 0.5) {
         if (!(obj instanceof Mesh)) {
           return;
         }
-        const materials = this.getObjectMaterials(obj);
+        const materials = getObjectMaterials(obj);
         for (const material of materials) {
           if (!material || typeof material.onBeforeCompile !== "function") {
             continue;
@@ -1073,6 +976,8 @@ if(enable > 0.5) {
     }
   }
 
+  // 按索引控制主题粒子显隐。
+  // 只警告一次，避免控制台刷屏。
   private setThemeParticlesVisible(visibleIndexes: number[]): void {
     const particles = this.app.themeManager?.particleCtrl?.particles as
       | Array<{ root?: Object3D }>
@@ -1096,6 +1001,7 @@ if(enable > 0.5) {
     });
   }
 
+  // 扫描全场景模型，识别并缓存可做季节切换的模型组。
   private ensureSeasonModelGroups(): void {
     if (this.seasonModelGroupsReady) {
       return;
@@ -1126,6 +1032,7 @@ if(enable > 0.5) {
     this.seasonModelGroupsReady = true;
   }
 
+  // 为树木材质注入顶点位移动画，实现“风吹摆动”效果。
   private collectTreeSwayMaterials(): void {
     this.treeSwayMaterials.length = 0;
     const treeModels = this.getTreeModelsForSway();
@@ -1140,7 +1047,7 @@ if(enable > 0.5) {
         if (!(obj instanceof Mesh)) {
           return;
         }
-        const materials = this.getObjectMaterials(obj);
+        const materials = getObjectMaterials(obj);
         for (const item of materials) {
           if (!(item instanceof MeshStandardMaterial)) {
             continue;
@@ -1156,6 +1063,7 @@ if(enable > 0.5) {
           const swayUniform = this.treeSwayTimeUniform;
 
           item.onBeforeCompile = (shader, renderer) => {
+            // 保留原始编译逻辑，避免破坏材质原本特性。
             originalOnBeforeCompile?.(shader, renderer);
 
             const mutableShader = shader as {
@@ -1163,6 +1071,7 @@ if(enable > 0.5) {
               vertexShader: string;
             };
             mutableShader.uniforms.time = swayUniform;
+            // 注入时间 uniform，用于驱动顶点位移。
             mutableShader.vertexShader = mutableShader.vertexShader.replace(
               "void main() {",
               `
@@ -1171,6 +1080,8 @@ if(enable > 0.5) {
               `,
             );
 
+            // 用自定义 project_vertex 替换内置逻辑，让 x/z 随时间和高度摆动。
+            // 注意位移和 y 相关，能模拟“树冠比树根晃动更明显”的效果。
             mutableShader.vertexShader = mutableShader.vertexShader.replace(
               "#include <project_vertex>",
               `
@@ -1197,6 +1108,7 @@ if(enable > 0.5) {
   }
 
   private ensureEcoReplicaVisuals(): void {
+    // 只初始化一次，避免重复覆盖材质/灯光状态。
     if (this.ecoReplicaPrepared) {
       return;
     }
@@ -1209,6 +1121,7 @@ if(enable > 0.5) {
     this.ecoReplicaPrepared = true;
   }
 
+  // 交互白名单：只允许主建筑触发进入/点击事件。
   private applyMainBuildingInteractionWhitelist(): void {
     const allEntities = this.app.queryManager.getAllEntity();
     for (const entity of allEntities) {
@@ -1219,7 +1132,7 @@ if(enable > 0.5) {
 
       let shouldEnableInteract = false;
       if (entity instanceof ModelObject) {
-        const modelId = this.getModelResourceId(entity);
+        const modelId = getModelResourceId(entity);
         const tags = Array.isArray(entity.tags) ? entity.tags : [];
         shouldEnableInteract =
           tags.includes("主建筑") || this.isMainBuildingModelId(modelId);
@@ -1230,85 +1143,61 @@ if(enable > 0.5) {
     }
   }
 
+  // 按模型类别做材质调优，使整体观感更接近 eco 示例效果。
   private applyEcoMaterialTuning(): void {
     const allModels = this.getAllModelObjects();
 
     for (const entity of allModels) {
-      const modelId = this.getModelResourceId(entity);
-      if (!this.isMainBuildingModelId(modelId)) {
+      const modelId = getModelResourceId(entity);
+      const isMainBuilding = this.isMainBuildingModelId(modelId);
+      const isOuterBuilding = this.isOuterBuildingModelId(modelId);
+      const isCampusGround = this.isCampusGroundModelId(modelId);
+      if (!isMainBuilding && !isOuterBuilding && !isCampusGround) {
         continue;
       }
-      entity.root.traverse((obj) => {
-        if (!(obj instanceof Mesh)) {
-          return;
-        }
-        if (obj.name === "light") {
-          return;
-        }
-        const materials = this.getObjectMaterials(obj);
-        for (const mat of materials) {
-          if (!(mat instanceof MeshStandardMaterial)) {
-            continue;
-          }
-          mat.color.set("#d3d3d3");
-          mat.needsUpdate = true;
-        }
-      });
-    }
 
-    for (const entity of allModels) {
-      const modelId = this.getModelResourceId(entity);
-      if (!this.isOuterBuildingModelId(modelId)) {
-        continue;
-      }
       entity.root.traverse((obj) => {
         if (!(obj instanceof Mesh)) {
           return;
         }
-        const materials = this.getObjectMaterials(obj);
-        for (const mat of materials) {
-          if (!(mat instanceof MeshStandardMaterial)) {
+        const materials = getObjectMaterials(obj);
+        for (const material of materials) {
+          if (!(material instanceof MeshStandardMaterial)) {
             continue;
           }
-          if (mat.emissiveMap) {
-            mat.emissive.set("#ffcc00");
-            mat.emissiveIntensity = 3;
-          }
-          mat.color.set("#989898");
-          mat.roughness = 0.3;
-          mat.metalness = 0;
-          mat.needsUpdate = true;
-        }
-      });
-    }
 
-    for (const entity of allModels) {
-      const modelId = this.getModelResourceId(entity);
-      if (!this.isCampusGroundModelId(modelId)) {
-        continue;
-      }
-      entity.root.traverse((obj) => {
-        if (!(obj instanceof Mesh)) {
-          return;
-        }
-        const materials = this.getObjectMaterials(obj);
-        for (const mat of materials) {
-          if (!(mat instanceof MeshStandardMaterial)) {
-            continue;
+          if (isMainBuilding && obj.name !== "light") {
+            material.color.set("#d3d3d3");
+            material.needsUpdate = true;
           }
-          mat.roughness = 0.65;
-          mat.metalness = 0.1;
-          mat.color.set("#c6c8d2");
-          mat.needsUpdate = true;
+
+          if (isOuterBuilding) {
+            if (material.emissiveMap) {
+              material.emissive.set("#ffcc00");
+              material.emissiveIntensity = 3;
+            }
+            material.color.set("#989898");
+            material.roughness = 0.3;
+            material.metalness = 0;
+            material.needsUpdate = true;
+          }
+
+          if (isCampusGround) {
+            material.roughness = 0.65;
+            material.metalness = 0.1;
+            material.color.set("#c6c8d2");
+            material.needsUpdate = true;
+          }
         }
       });
     }
   }
 
+  // 根据模型 ID 补齐标签，便于 queryByTag 统一使用语义查询。
   private ensureEcoSceneTags(): void {
     const allModels = this.getAllModelObjects();
     for (const entity of allModels) {
-      const modelId = this.getModelResourceId(entity);
+      const modelId = getModelResourceId(entity);
       if (!modelId) {
         continue;
       }
@@ -1324,12 +1213,16 @@ if(enable > 0.5) {
       if (this.isLampModelId(modelId)) {
         this.appendTag(entity, "路灯");
       }
+      if (this.isElevatorModelId(modelId)) {
+        this.appendTag(entity, "电梯");
+      }
       if (TREE_MODEL_IDS.has(modelId)) {
         this.appendTag(entity, "树");
       }
     }
   }
 
+  // 统一打开阴影接收/投射，并修正主题粒子的 depthTest。
   private applyEcoShadowAndParticleTuning(): void {
     const allModels = this.getAllModelObjects();
     for (const entity of allModels) {
@@ -1351,6 +1244,8 @@ if(enable > 0.5) {
     });
   }
 
+  // 扫描并缓存夜景灯光相关网格。
+  // 这里不直接切换，而是先收集状态，真正切换在 setFacilityLights 中完成。
   private collectFacilityLights(): void {
     for (const state of this.nightLightStates) {
       state.pointLight?.removeFromParent();
@@ -1361,7 +1256,7 @@ if(enable > 0.5) {
     const haloGradient = this.getHaloGradientTexture();
     const allModels = this.getAllModelObjects();
     for (const entity of allModels) {
-      const modelId = this.getModelResourceId(entity);
+      const modelId = getModelResourceId(entity);
       const tags = Array.isArray(entity.tags) ? entity.tags : [];
       const isRoadLamp = tags.includes("路灯") || this.isLampModelId(modelId);
       const isMainBuilding =
@@ -1393,6 +1288,8 @@ if(enable > 0.5) {
         const treatLightAsHalo = isRoadLampLight && !modelHasHalo;
         const useHaloStyle = isHalo || treatLightAsHalo;
         const color = isMainBuilding ? "#ebefff" : "#f2f8ff";
+        // 有 halo 的对象使用带渐变贴图的半透明材质；
+        // 普通光源网格使用纯色材质。
         const nightMaterial = useHaloStyle
           ? new MeshBasicMaterial({
               color,
@@ -1407,6 +1304,7 @@ if(enable > 0.5) {
 
         let pointLight: PointLight | null = null;
         if (isRoadLamp && useHaloStyle) {
+          // 路灯额外挂一个 pointLight，增强夜间照明感。
           const box = new Box3();
           const center = new Vector3();
           box.setFromObject(obj);
@@ -1417,7 +1315,7 @@ if(enable > 0.5) {
           pointLight.position.copy(center);
           obj.attach(pointLight);
         }
-        const originalMaterial = this.getObjectMaterial(obj);
+        const originalMaterial = getObjectMaterial(obj);
         if (!originalMaterial) {
           return;
         }
@@ -1428,15 +1326,16 @@ if(enable > 0.5) {
           originalMaterial,
           nightMaterial,
           isHalo,
+          isMainBuildingLight,
           useGlow: isRoadLamp,
           pointLight,
-          // 仅路灯光锥在白天隐藏，避免误隐藏主楼内部 light 网格
           hideOnDay: useHaloStyle && isRoadLamp,
         });
       });
     }
   }
 
+  // 昼夜切换时应用/恢复灯光材质、发光和点光源状态。
   private setFacilityLights(isNight: boolean): void {
     if (this.nightLightStates.length === 0) {
       this.collectFacilityLights();
@@ -1472,14 +1371,619 @@ if(enable > 0.5) {
         if (state.pointLight) {
           state.pointLight.visible = false;
         }
-        // 白天与 eco 行为一致：锥形光效不显示
-        if (state.hideOnDay) {
-          state.mesh.visible = false;
+        // 白天显隐显式覆盖，避免上一状态残留（例如电梯模式曾隐藏过）。
+        state.mesh.visible = !state.hideOnDay;
+      }
+    }
+    this.syncFacilityLightsForElevatorMode();
+  }
+
+  // 电梯模式下隐藏主建筑灯带，避免遮挡电梯与井道效果。
+  // 在昼夜切换和电梯开关后都会调用，防止灯带“切换后又出现”。
+  private syncFacilityLightsForElevatorMode(): void {
+    if (this.nightLightStates.length === 0) {
+      return;
+    }
+    for (const state of this.nightLightStates) {
+      if (!state.isMainBuildingLight) {
+        continue;
+      }
+      if (this.elevatorEffectActive) {
+        if (state.useGlow) {
+          this.app.glowManager.remove(state.mesh);
         }
+        if (state.pointLight) {
+          state.pointLight.visible = false;
+        }
+        state.mesh.visible = false;
+        continue;
+      }
+      const useNightMaterial =
+        this.facilityLightsNightEnabled === true ||
+        (this.facilityLightsNightEnabled === null &&
+          this.currentDayNightMode === "night");
+      state.mesh.material = useNightMaterial
+        ? state.nightMaterial
+        : state.originalMaterial;
+      state.mesh.visible = true;
+    }
+  }
+
+  // 同步主题 blur 参数：始终按当前昼夜环境配置应用。
+  // 不再在电梯模式中强制关闭 blur，避免影响整体后处理风格。
+  private syncBlurForElevatorMode(): void {
+    const rendererWebGL = this.app.rendererManager?.rendererWebGL as
+      | {
+          blurPass?: {
+            enabled: boolean;
+            blurRange: number;
+            blurRadius: number;
+          };
+        }
+      | undefined;
+    const blurPass = rendererWebGL?.blurPass;
+    console.log(blurPass);
+    
+    if (!blurPass) {
+      return;
+    }
+
+    const blurParam = DAY_NIGHT_ENVIRONMENT[this.currentDayNightMode]?.postEffect?.blur;
+    if (!blurParam) {
+      return;
+    }
+    blurPass.enabled = Boolean(blurParam.enable);
+    blurPass.blurRange = blurParam.blurRange;
+    blurPass.blurRadius = blurParam.blurRadius;
+  }
+
+  // 收集电梯模型与运动节点（dianti/jing），并默认隐藏电梯。
+  private ensureElevatorResources(): void {
+    if (this.elevatorResourcesReady) {
+      return;
+    }
+
+    this.elevatorModels.length = 0;
+    this.elevatorMotionStates.length = 0;
+
+    const allModels = this.getAllModelObjects();
+    for (const model of allModels) {
+      if (!this.isElevatorModel(model)) {
+        continue;
+      }
+      const elevatorIndex = this.elevatorModels.length;
+      this.elevatorModels.push(model);
+      const state = this.createElevatorMotionState(model, elevatorIndex);
+      if (state) {
+        this.elevatorMotionStates.push(state);
+      }
+    }
+
+    // 默认不展示电梯，和 eco-easyThreeDemo 交互保持一致。
+    for (const model of this.elevatorModels) {
+      model.visible = false;
+    }
+    for (const state of this.elevatorMotionStates) {
+      if (state.topCard) {
+        state.topCard.visible = false;
+      }
+    }
+
+    this.elevatorResourcesReady = true;
+  }
+
+  // 根据电梯模型中的 "dianti"/"jing" 节点创建运动状态。
+  private createElevatorMotionState(
+    model: ModelObject,
+    elevatorIndex: number,
+  ): ElevatorMotionState | null {
+    const scene = model.gltfModel?.scene;
+    if (!scene) {
+      return null;
+    }
+    const cabin = scene.getObjectByName("dianti");
+    const shaft = scene.getObjectByName("jing");
+    if (!cabin || !shaft) {
+      return null;
+    }
+
+    const shaftBox = new Box3();
+    shaftBox.setFromObject(shaft);
+    const topPosition = shaftBox.max.clone();
+    const bottomPosition = shaftBox.min.clone();
+    cabin.worldToLocal(topPosition);
+    cabin.worldToLocal(bottomPosition);
+
+    const floorHeight =
+      (topPosition.y - bottomPosition.y) / ELEVATOR_FLOOR_COUNT;
+    if (!Number.isFinite(floorHeight) || floorHeight <= 0) {
+      return null;
+    }
+
+    const textureName = this.resolveElevatorTextureName(model, elevatorIndex);
+    const effectColor = this.resolveElevatorEffectColor(textureName);
+    const wireframeMaterial = new LineBasicMaterial({
+      transparent: false,
+      opacity: 1,
+      color: `#${effectColor.getHexString()}`,
+    });
+    wireframeMaterial.blending = NormalBlending;
+    const topCard = this.createElevatorTopCard(model, elevatorIndex + 1, effectColor);
+    const topCardOffset = ELEVATOR_TOP_CARD_BASE_OFFSET.clone();
+    topCardOffset.z = (elevatorIndex % 2 === 0 ? 1 : -1) * 1.6;
+
+    return {
+      model,
+      cabin,
+      bottomY: bottomPosition.y,
+      floorHeight,
+      floorCount: ELEVATOR_FLOOR_COUNT,
+      route: [...ELEVATOR_FLOOR_ROUTE],
+      routeIndex: Math.floor(Math.random() * ELEVATOR_FLOOR_ROUTE.length),
+      fromY: cabin.position.y,
+      toY: cabin.position.y,
+      duration: 0,
+      elapsed: 0,
+      waitTime: Math.random() * 1.2 + 0.3,
+      moving: false,
+      topCard,
+      topCardOffset,
+      effectColor,
+      wireframeMaterial,
+    };
+  }
+
+  private createElevatorTopCard(
+    model: ModelObject,
+    elevatorNumber: number,
+    effectColor: Color,
+  ): View3dObject {
+    const texture = this.createElevatorCardTexture(elevatorNumber, effectColor);
+    const topCard = model.addTopCard(
+      {
+        type: "View3dObject",
+        texture,
+        mode: View3dMode.Sprite,
+        opacity: 1,
+        sizeAttenuation: true,
+      },
+      [0, 0, 0],
+    ) as View3dObject;
+    topCard.scale = [14, 7.2, 1];
+    topCard.material.depthWrite = false;
+    topCard.material.depthTest = false;
+    topCard.material.fog = false;
+    topCard.material.toneMapped = false;
+    topCard.material.transparent = true;
+    topCard.textureObj.renderOrder = 1000;
+    topCard.enterExitEventActive = false;
+    topCard.clickEventActive = false;
+    topCard.visible = false;
+    return topCard;
+  }
+
+  private createElevatorCardTexture(
+    elevatorNumber: number,
+    effectColor: Color,
+  ): Texture {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 256;
+
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      const mainColor = `#${effectColor.getHexString()}`;
+      this.drawRoundedRect(ctx, 12, 16, 488, 224, 20);
+      ctx.fillStyle = "rgba(9, 20, 42, 0.85)";
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = mainColor;
+      ctx.stroke();
+
+      ctx.fillStyle = mainColor;
+      ctx.font = "bold 52px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(`电梯 ${elevatorNumber}`, 40, 108);
+
+      ctx.fillStyle = "rgba(230, 241, 255, 0.9)";
+      ctx.font = "bold 34px 'Microsoft YaHei', sans-serif";
+      ctx.fillText("运行中", 40, 176);
+    }
+
+    const texture = new CanvasTexture(canvas);
+    texture.needsUpdate = true;
+    return texture;
+  }
+
+  private drawRoundedRect(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    radius: number,
+  ): void {
+    const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + width - r, y);
+    ctx.arcTo(x + width, y, x + width, y + r, r);
+    ctx.lineTo(x + width, y + height - r);
+    ctx.arcTo(x + width, y + height, x + width - r, y + height, r);
+    ctx.lineTo(x + r, y + height);
+    ctx.arcTo(x, y + height, x, y + height - r, r);
+    ctx.lineTo(x, y + r);
+    ctx.arcTo(x, y, x + r, y, r);
+    ctx.closePath();
+  }
+
+  private resolveElevatorTextureName(
+    model: ModelObject,
+    elevatorIndex: number,
+  ): string {
+    const entityId = `${model.id ?? ""}`;
+    if (/^dianTi_\d+$/i.test(entityId)) {
+      return entityId.replace(/^dianti_/i, "dianTi_");
+    }
+    if (/^dianti_\d+$/i.test(entityId)) {
+      return entityId.replace(/^dianti_/i, "dianTi_");
+    }
+    const json = model.toJson() as { id?: string };
+    const jsonId = `${json.id ?? ""}`;
+    if (/^dianTi_\d+$/i.test(jsonId) || /^dianti_\d+$/i.test(jsonId)) {
+      return jsonId.replace(/^dianti_/i, "dianTi_");
+    }
+    const fallbackIndex = (elevatorIndex % 4) + 1;
+    return `dianTi_${fallbackIndex}`;
+  }
+
+  private resolveElevatorEffectColor(textureName: string): Color {
+    return textureName === "dianTi_2" || textureName === "dianTi_3"
+      ? new Color("#ff7474")
+      : new Color("#77b6ff");
+  }
+
+  private setElevatorModelsVisible(visible: boolean): void {
+    this.ensureElevatorResources();
+    for (const model of this.elevatorModels) {
+      model.visible = visible;
+    }
+    for (const state of this.elevatorMotionStates) {
+      if (!state.topCard) {
+        continue;
+      }
+      state.topCard.visible = visible;
+      if (visible) {
+        this.syncElevatorTopCard(state);
       }
     }
   }
 
+  // 电梯高亮：发光、加色混合、线框，尽量贴近 eco-easyThreeDemo 视觉。
+  private applyElevatorVisualEffects(): void {
+    const visitedMaterials = new Set<MeshStandardMaterial>();
+    for (const state of this.elevatorMotionStates) {
+      const model = state.model;
+      model.gltfModel.showWireframes(true, state.wireframeMaterial);
+      model.scale = [2, 1, 2];
+      this.app.glowManager.add(model.root);
+      const style =
+        model.getComponent(EntityStyleComponent) ??
+        model.addComponent(EntityStyleComponent);
+      style.color = `#${state.effectColor.getHexString()}`;
+
+      model.root.traverse((obj) => {
+        if (!(obj instanceof Mesh)) {
+          return;
+        }
+        const materials = getObjectMaterials(obj);
+        for (const material of materials) {
+          if (!(material instanceof MeshStandardMaterial)) {
+            continue;
+          }
+          if (visitedMaterials.has(material)) {
+            continue;
+          }
+          visitedMaterials.add(material);
+          this.captureElevatorMaterialSnapshot(material);
+          material.color.copy(state.effectColor);
+          material.emissive.copy(state.effectColor);
+          material.emissiveIntensity = 1.8;
+          material.blending = NormalBlending;
+          // 保持颜色稳定，同时避免透明叠加在斜角造成“发虚”。
+          material.roughness = 1;
+          material.metalness = 0;
+          material.toneMapped = false;
+          material.fog = false;
+          material.depthWrite = true;
+          material.depthTest = true;
+          material.transparent = false;
+          material.opacity = 1;
+          material.needsUpdate = true;
+        }
+      });
+      this.syncElevatorTopCard(state);
+    }
+  }
+
+  private restoreElevatorVisualEffects(): void {
+    for (const model of this.elevatorModels) {
+      model.gltfModel.showWireframes(false);
+      this.app.glowManager.remove(model.root);
+    }
+    for (const state of this.elevatorMotionStates) {
+      if (!state.topCard) {
+        continue;
+      }
+      state.topCard.visible = false;
+    }
+  }
+
+  private syncElevatorTopCard(state: ElevatorMotionState): void {
+    if (!state.topCard || !state.model.visible) {
+      if (state.topCard) {
+        state.topCard.visible = false;
+      }
+      return;
+    }
+    const worldPosition = state.cabin.getWorldPosition(this.elevatorWorldPosition);
+    state.topCard.position = [
+      worldPosition.x + state.topCardOffset.x,
+      worldPosition.y + state.topCardOffset.y,
+      worldPosition.z + state.topCardOffset.z,
+    ];
+    state.topCard.visible = true;
+  }
+
+  private ensureElevatorMotionUpdate(): void {
+    if (this.elevatorMotionUpdate) {
+      return;
+    }
+    this.elevatorMotionUpdate = (deltaTime: number) => {
+      this.updateElevatorMotion(deltaTime);
+    };
+    this.app.updateManager.addUpdate(this.elevatorMotionUpdate);
+  }
+
+  private removeElevatorMotionUpdate(): void {
+    if (!this.elevatorMotionUpdate) {
+      return;
+    }
+    this.app.updateManager.removeUpdate(this.elevatorMotionUpdate);
+    this.elevatorMotionUpdate = null;
+    for (const state of this.elevatorMotionStates) {
+      state.moving = false;
+      state.elapsed = 0;
+      state.duration = 0;
+      state.waitTime = 0.5;
+    }
+  }
+
+  // 电梯运动：按固定楼层序列循环，轨迹和 eco-easyThreeDemo 保持一致。
+  private updateElevatorMotion(deltaTime: number): void {
+    if (!this.elevatorEffectActive) {
+      return;
+    }
+
+    for (const state of this.elevatorMotionStates) {
+      if (!state.model.visible) {
+        if (state.topCard) {
+          state.topCard.visible = false;
+        }
+        continue;
+      }
+
+      if (state.moving) {
+        state.elapsed += deltaTime;
+        const progress =
+          state.duration <= 0 ? 1 : Math.min(1, state.elapsed / state.duration);
+        state.cabin.position.y =
+          state.fromY + (state.toY - state.fromY) * progress;
+        state.cabin.updateWorldMatrix(true, true);
+        if (progress >= 1) {
+          state.moving = false;
+          state.waitTime = 0.5;
+        }
+      } else {
+        state.waitTime -= deltaTime;
+        if (state.waitTime <= 0) {
+          if (state.routeIndex >= state.route.length) {
+            state.routeIndex = 0;
+          }
+          const floor = state.route[state.routeIndex] ?? 1;
+          state.routeIndex += 1;
+          this.startElevatorMove(state, floor);
+        }
+      }
+      this.syncElevatorTopCard(state);
+    }
+  }
+
+  private startElevatorMove(state: ElevatorMotionState, floor: number): void {
+    const clampedFloor = Math.max(
+      1,
+      Math.min(state.floorCount, Number.isFinite(floor) ? Math.round(floor) : 1),
+    );
+    state.fromY = state.cabin.position.y;
+    state.toY = state.bottomY + state.floorHeight * (clampedFloor - 1);
+    state.duration = Math.max(Math.abs(state.fromY - state.toY) * 0.01, 0.05);
+    state.elapsed = 0;
+    state.moving = true;
+  }
+
+  // 电梯模式风格：主建筑线框+透明，其他非关键模型灰化，地面调灰。
+  private applyElevatorModeStyle(): void {
+    this.restoreElevatorModeStyle();
+    const visitedMaterials = new Set<MeshStandardMaterial>();
+    const visitedGroundMaterials = new Set<MeshStandardMaterial>();
+
+    const allModels = this.getAllModelObjects();
+    for (const model of allModels) {
+      const modelId = getModelResourceId(model);
+      const isMainBuilding = this.isMainBuildingModelId(modelId);
+      const isOuterBuilding = this.isOuterBuildingModelId(modelId);
+      const isGround = this.isCampusGroundModelId(modelId);
+      const isElevator = this.isElevatorModel(model);
+
+      if (isMainBuilding) {
+        const interactiveEntity = model as InteractiveEntity;
+        this.elevatorInteractionSnapshots.push({
+          entity: interactiveEntity,
+          enterExitEventActive: interactiveEntity.enterExitEventActive,
+          clickEventActive: interactiveEntity.clickEventActive,
+        });
+        interactiveEntity.enterExitEventActive = false;
+        interactiveEntity.clickEventActive = false;
+        // 对齐 eco-easyThreeDemo：主建筑线框使用 gltfModel.showWireframes + 浅蓝线材质。
+        model.gltfModel.showWireframes(true, MAIN_BUILDING_WIREFRAME_MATERIAL);
+
+        model.root.traverse((obj) => {
+          if (!(obj instanceof Mesh)) {
+            return;
+          }
+          const materials = getObjectMaterials(obj);
+          for (const material of materials) {
+            if (!(material instanceof MeshStandardMaterial)) {
+              continue;
+            }
+            if (!visitedMaterials.has(material)) {
+              visitedMaterials.add(material);
+              this.captureElevatorMaterialSnapshot(material);
+            }
+            material.transparent = true;
+            material.opacity = 0.1;
+            // 不用 mesh.wireframe，避免遮挡电梯发光；线框由 showWireframes 单独渲染。
+            material.wireframe = false;
+            material.color.set("#405062");
+            material.emissive.set("#000000");
+            material.emissiveIntensity = 0;
+            material.needsUpdate = true;
+          }
+        });
+        continue;
+      }
+
+      if (isGround) {
+        model.root.traverse((obj) => {
+          if (!(obj instanceof Mesh)) {
+            return;
+          }
+          const materials = getObjectMaterials(obj);
+          for (const material of materials) {
+            if (!(material instanceof MeshStandardMaterial)) {
+              continue;
+            }
+            if (visitedGroundMaterials.has(material)) {
+              continue;
+            }
+            visitedGroundMaterials.add(material);
+            this.elevatorGroundSnapshots.push({
+              material,
+              color: material.color.clone(),
+            });
+            material.color.set("#89898f");
+            material.needsUpdate = true;
+          }
+        });
+        continue;
+      }
+
+      if (isOuterBuilding || isElevator) {
+        continue;
+      }
+
+      model.root.traverse((obj) => {
+        if (!(obj instanceof Mesh)) {
+          return;
+        }
+        const materials = getObjectMaterials(obj);
+        for (const material of materials) {
+          if (!(material instanceof MeshStandardMaterial)) {
+            continue;
+          }
+          if (!visitedMaterials.has(material)) {
+            visitedMaterials.add(material);
+            this.captureElevatorMaterialSnapshot(material);
+          }
+          material.color.set("#5d5d5d");
+          material.needsUpdate = true;
+        }
+      });
+    }
+  }
+
+  private restoreElevatorModeStyle(): void {
+    // 主建筑线框恢复：和 eco-easyThreeDemo 的 showWireframes(false) 行为一致。
+    for (const model of this.getAllModelObjects()) {
+      const modelId = getModelResourceId(model);
+      if (this.isMainBuildingModelId(modelId)) {
+        model.gltfModel.showWireframes(false);
+      }
+    }
+
+    for (const snapshot of this.elevatorMaterialSnapshots) {
+      const material = snapshot.material;
+      material.color.copy(snapshot.color);
+      material.emissive.copy(snapshot.emissive);
+      material.opacity = snapshot.opacity;
+      material.transparent = snapshot.transparent;
+      material.wireframe = snapshot.wireframe;
+      material.roughness = snapshot.roughness;
+      material.metalness = snapshot.metalness;
+      material.emissiveIntensity = snapshot.emissiveIntensity;
+      material.blending = snapshot.blending;
+      material.toneMapped = snapshot.toneMapped;
+      material.fog = snapshot.fog;
+      material.depthWrite = snapshot.depthWrite;
+      material.depthTest = snapshot.depthTest;
+      material.needsUpdate = true;
+    }
+    this.elevatorMaterialSnapshots.length = 0;
+
+    for (const snapshot of this.elevatorGroundSnapshots) {
+      snapshot.material.color.copy(snapshot.color);
+      snapshot.material.needsUpdate = true;
+    }
+    this.elevatorGroundSnapshots.length = 0;
+
+    for (const snapshot of this.elevatorInteractionSnapshots) {
+      snapshot.entity.enterExitEventActive = snapshot.enterExitEventActive;
+      snapshot.entity.clickEventActive = snapshot.clickEventActive;
+    }
+    this.elevatorInteractionSnapshots.length = 0;
+  }
+
+  private captureElevatorMaterialSnapshot(material: MeshStandardMaterial): void {
+    const alreadySnapshotted = this.elevatorMaterialSnapshots.some(
+      (item) => item.material === material,
+    );
+    if (alreadySnapshotted) {
+      return;
+    }
+    this.elevatorMaterialSnapshots.push(this.snapshotMeshStandardMaterial(material));
+  }
+
+  private snapshotMeshStandardMaterial(
+    material: MeshStandardMaterial,
+  ): ElevatorMaterialSnapshot {
+    return {
+      material,
+      color: material.color.clone(),
+      emissive: material.emissive.clone(),
+      opacity: material.opacity,
+      transparent: material.transparent,
+      wireframe: material.wireframe,
+      roughness: material.roughness,
+      metalness: material.metalness,
+      emissiveIntensity: material.emissiveIntensity,
+      blending: material.blending,
+      toneMapped: material.toneMapped,
+      fog: material.fog,
+      depthWrite: material.depthWrite,
+      depthTest: material.depthTest,
+    };
+  }
+
+  // 调整阴影展示范围（依赖 easy-three 内部私有方法）。
   private updateShadowShowArea(): void {
     const lightManager = this.app.lightManager as unknown as {
       _updateShowArea?: (min: number[], max: number[]) => void;
@@ -1490,6 +1994,7 @@ if(enable > 0.5) {
     lightManager._updateShowArea([-100, -2, -100], [80, 50, 120]);
   }
 
+  // 给模型追加标签（已存在则不重复添加）。
   private appendTag(entity: ModelObject, tag: string): void {
     if (!Array.isArray(entity.tags)) {
       return;
@@ -1499,25 +2004,14 @@ if(enable > 0.5) {
     }
   }
 
+  // 获取场景中所有 ModelObject。
   private getAllModelObjects(): ModelObject[] {
     return this.app.queryManager
       .getAllEntity()
       .filter((entity): entity is ModelObject => entity instanceof ModelObject);
   }
 
-  private getModelResourceId(entity: ModelObject): string | null {
-    const json = entity.toJson() as {
-      param?: {
-        $model?: string | number;
-      };
-    };
-    const modelId = json.param?.$model;
-    if (modelId === undefined || modelId === null) {
-      return null;
-    }
-    return `${modelId}`;
-  }
-
+  // 懒加载路灯光晕贴图。
   private getHaloGradientTexture(): Texture {
     if (this.haloGradientTexture) {
       return this.haloGradientTexture;
@@ -1528,34 +2022,56 @@ if(enable > 0.5) {
     return this.haloGradientTexture;
   }
 
-  private matchesModelId(modelId: string | null, targets: Set<string>): boolean {
-    if (!modelId) {
-      return false;
-    }
-    for (const target of targets) {
-      if (modelId === target || modelId.includes(target)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
+  // 各类模型 ID 判断辅助方法。
   private isMainBuildingModelId(modelId: string | null): boolean {
-    return this.matchesModelId(modelId, MAIN_BUILDING_MODEL_IDS);
+    return matchesModelId(modelId, MAIN_BUILDING_MODEL_IDS);
   }
 
   private isOuterBuildingModelId(modelId: string | null): boolean {
-    return this.matchesModelId(modelId, OUTER_BUILDING_MODEL_IDS);
+    return matchesModelId(modelId, OUTER_BUILDING_MODEL_IDS);
   }
 
   private isCampusGroundModelId(modelId: string | null): boolean {
-    return this.matchesModelId(modelId, CAMPUS_GROUND_MODEL_IDS);
+    return matchesModelId(modelId, CAMPUS_GROUND_MODEL_IDS);
   }
 
   private isLampModelId(modelId: string | null): boolean {
-    return this.matchesModelId(modelId, LAMP_MODEL_IDS);
+    return matchesModelId(modelId, LAMP_MODEL_IDS);
   }
 
+  private isElevatorModelId(modelId: string | null): boolean {
+    return matchesModelId(modelId, ELEVATOR_MODEL_IDS);
+  }
+
+  // 电梯识别规则：优先模型 ID，再使用实体 id/name/userData 兜底。
+  private isElevatorModel(model: ModelObject): boolean {
+    const modelId = getModelResourceId(model);
+    if (this.isElevatorModelId(modelId)) {
+      return true;
+    }
+
+    const json = model.toJson() as {
+      id?: string;
+      name?: string;
+      userData?: {
+        twinType?: unknown;
+      };
+    };
+    const entityId = `${json.id ?? model.id ?? ""}`.toLowerCase();
+    if (entityId.startsWith("dianti")) {
+      return true;
+    }
+
+    const entityName = `${json.name ?? model.name ?? ""}`.toLowerCase();
+    if (entityName.includes("电梯") || entityName.includes("elevator")) {
+      return true;
+    }
+
+    const twinType = `${json.userData?.twinType ?? ""}`.toLowerCase();
+    return twinType === "电梯" || twinType === "elevator";
+  }
+
+  // 优先使用“树”标签；若标签不存在则按名称做启发式识别。
   private getTreeModelsForSway(): ModelObject[] {
     const modelsByTag = this.app.queryManager
       .queryByTag("树")
@@ -1578,6 +2094,9 @@ if(enable > 0.5) {
     return models;
   }
 
+  // 为单个模型选择季节节点：
+  // - 先做精确匹配（命中一个也接受）
+  // - 再做模糊匹配（至少命中两个才接受，避免误识别）
   private pickSeasonNodes(item: ModelObject): SeasonNodeMap | null {
     const scene = item.gltfModel?.scene;
     if (!scene) {
@@ -1593,8 +2112,6 @@ if(enable > 0.5) {
         exactSeasonNodes[seasonType] = pickedNode;
       }
     }
-    // 明确命中 chun/xia/qiu/dong 时，即使只有一个季节节点也纳入控制，
-    // 例如仅存在冬季雪层节点的模型，也可在非冬季时正确隐藏。
     if (Object.keys(exactSeasonNodes).length > 0) {
       return exactSeasonNodes;
     }
@@ -1609,13 +2126,13 @@ if(enable > 0.5) {
         fuzzySeasonNodes[seasonType] = pickedNode;
       }
     }
-    // 仅模糊匹配时继续保持较高门槛，避免误识别普通模型
     if (Object.keys(fuzzySeasonNodes).length < 2) {
       return null;
     }
     return fuzzySeasonNodes;
   }
 
+  // 精确匹配：节点名与别名完全一致。
   private findExactSeasonNode(root: Object3D, aliases: string[]): Object3D | null {
     const normalizedAliases = aliases.map((alias) => alias.trim().toLowerCase());
     let matchedNode: Object3D | null = null;
@@ -1635,7 +2152,6 @@ if(enable > 0.5) {
       return matchedNode;
     }
 
-    // 保留原有精确查找路径，兼容部分场景内部索引结构
     for (const alias of aliases) {
       const node = root.getObjectByName(alias);
       if (node) {
@@ -1645,6 +2161,7 @@ if(enable > 0.5) {
     return null;
   }
 
+  // 模糊匹配：按“是否精确命中 + 可渲染后代数量”综合选最优节点。
   private findBestSeasonNode(root: Object3D, aliases: string[]): Object3D | null {
     const normalizedAliases = aliases.map((item) => item.toLowerCase());
     let bestNode: Object3D | null = null;
@@ -1684,6 +2201,7 @@ if(enable > 0.5) {
     return bestNode;
   }
 
+  // 统计节点下 Mesh 数量，用于评估候选季节节点“内容量”。
   private countRenderableDescendants(root: Object3D): number {
     let count = 0;
     root.traverse((obj) => {
@@ -1694,9 +2212,10 @@ if(enable > 0.5) {
     return count;
   }
 
+  // 切换季节节点可见性：目标季节显示，其他季节隐藏。
   private applySeasonModelVisibility(season: SeasonType): void {
     for (const group of this.seasonModelGroups) {
-      const targetNode = this.getPreferredSeasonNode(group.nodes, season);
+      const targetNode = group.nodes[season] ?? null;
       for (const seasonType of SEASON_LIST) {
         const currentNode = group.nodes[seasonType];
         if (!currentNode) {
@@ -1708,13 +2227,7 @@ if(enable > 0.5) {
     }
   }
 
-  private getPreferredSeasonNode(
-    seasonNodes: SeasonNodeMap,
-    season: SeasonType,
-  ): Object3D | null {
-    return seasonNodes[season] ?? null;
-  }
-
+  // 恢复季节节点初始可见性（用于 reset）。
   private restoreSeasonModelVisibility(): void {
     for (const group of this.seasonModelGroups) {
       for (const seasonType of SEASON_LIST) {
@@ -1727,6 +2240,8 @@ if(enable > 0.5) {
     }
   }
 
+  // 判断某模型是否需要“春季补色”：
+  // 若春夏节点材质集合完全相同，说明模型可能没做独立春季花色，需要运行时补色。
   private shouldApplySpringTintFallback(
     model: ModelObject,
     seasonNodes: SeasonNodeMap,
@@ -1752,6 +2267,7 @@ if(enable > 0.5) {
     return true;
   }
 
+  // 树模型启发式识别：优先看模型名，其次遍历节点名。
   private isLikelyTreeModel(model: ModelObject): boolean {
     const modelName = `${model.name ?? ""}`.toLowerCase();
     if (modelName.includes("tree") || modelName.includes("树")) {
@@ -1781,13 +2297,14 @@ if(enable > 0.5) {
     return matched;
   }
 
+  // 收集节点下所有带 color 属性的材质。
   private collectNodeColorMaterials(root: Object3D): Set<ColorMaterial> {
     const materials = new Set<ColorMaterial>();
     root.traverse((obj) => {
       if (!(obj instanceof Mesh)) {
         return;
       }
-      const itemMaterials = this.getObjectMaterials(obj);
+      const itemMaterials = getObjectMaterials(obj);
       for (const item of itemMaterials) {
         if (!item || !("color" in item)) {
           continue;
@@ -1798,6 +2315,8 @@ if(enable > 0.5) {
     return materials;
   }
 
+  // 春季补色：将目标材质向粉色插值，模拟“开花”效果。
+  // 实际颜色基于原始材质插值而非直接覆盖，避免材质细节丢失。
   private applySpringTreeBlossomFallback(season: SeasonType): void {
     this.restoreSpringTreeBlossomFallback();
     if (season !== "spring") {
@@ -1833,6 +2352,7 @@ if(enable > 0.5) {
     }
   }
 
+  // 恢复春季补色前的原始颜色。
   private restoreSpringTreeBlossomFallback(): void {
     if (this.springTintedMaterials.length === 0) {
       return;
@@ -1848,91 +2368,4 @@ if(enable > 0.5) {
     this.springTintedMaterials.length = 0;
   }
 
-  private applySeasonTone(season: SeasonType): void {
-    const preset = SEASON_PRESETS[season];
-    const tint = new Color(preset.tint);
-
-    this.forEachColorMaterial((material) => {
-      const currentColor = material.color;
-      if (!currentColor) {
-        return;
-      }
-      if (!this.originalMaterialColors.has(material)) {
-        this.originalMaterialColors.set(material, currentColor.clone());
-      }
-      const baseColor = this.originalMaterialColors.get(material);
-      if (!baseColor) {
-        return;
-      }
-      currentColor.copy(baseColor).lerp(tint, preset.intensity);
-      material.needsUpdate = true;
-    });
-
-    if (this.originalBackground === undefined) {
-      const background = this.app.mainScene.background;
-      this.originalBackground =
-        background instanceof Color ? background.clone() : null;
-    }
-    this.app.mainScene.background = new Color(preset.background);
-
-    const fog = this.app.mainScene.fog as { color?: Color } | null;
-    if (fog?.color) {
-      if (this.originalFogColor === undefined) {
-        this.originalFogColor = fog.color.clone();
-      }
-      fog.color.set(preset.fog ?? preset.background);
-    }
-  }
-
-  private restoreSeasonTone(): void {
-    this.forEachColorMaterial((material) => {
-      const originalColor = this.originalMaterialColors.get(material);
-      if (!originalColor || !material.color) {
-        return;
-      }
-      material.color.copy(originalColor);
-      material.needsUpdate = true;
-    });
-
-    if (this.originalBackground !== undefined) {
-      this.app.mainScene.background = this.originalBackground
-        ? this.originalBackground.clone()
-        : null;
-    }
-
-    const fog = this.app.mainScene.fog as { color?: Color } | null;
-    if (fog?.color && this.originalFogColor) {
-      fog.color.copy(this.originalFogColor);
-    }
-  }
-
-  private getObjectMaterial(obj: Object3D): Material | Material[] | null {
-    const item = obj as Object3D & { material?: Material | Material[] };
-    return item.material ?? null;
-  }
-
-  private getObjectMaterials(obj: Object3D): Material[] {
-    const material = this.getObjectMaterial(obj);
-    if (!material) {
-      return [];
-    }
-    return Array.isArray(material) ? material : [material];
-  }
-
-  private forEachColorMaterial(
-    handler: (material: ColorMaterial) => void,
-  ): void {
-    this.app.mainScene.traverse((obj) => {
-      if (!(obj instanceof Mesh)) {
-        return;
-      }
-      const materials = this.getObjectMaterials(obj);
-      for (const material of materials) {
-        if (!material || !("color" in material)) {
-          continue;
-        }
-        handler(material as ColorMaterial);
-      }
-    });
-  }
 }
